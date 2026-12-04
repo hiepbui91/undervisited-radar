@@ -13,6 +13,12 @@
 # (>=25k visits) that decides the week kind: when the platform drifts down
 # the week most likely has no breakouts, so we answer with an empty list.
 # The number of picks adapts to the drift (quiet 4, normal 8, viral 10).
+# Five weights were retuned on the 13 dev snapshots to trust sustained
+# history over fresh spikes: r7 0.443 -> 0.7 (clean 7-day growth counts
+# more), n 0.237 -> 0.5 (longer nonzero track record counts more),
+# logspike6 -0.201 -> -0.4 (one-day spikes penalized more),
+# young 0.297 -> 0.0 (no bonus for age <= 4 days), logfav 0.562 -> 0.45
+# (favorites share was over-penalizing large games). Dev total 8.606 -> 9.504.
 
 import json
 import math
@@ -22,9 +28,9 @@ import os
 # reach, logR, s7, s14, r7, r14, logfav, logsess, logage, n,
 # logspike6, loglast3, young, old, mono, accel, s3
 BIAS = -6.116472
-W = [1.133846, -1.208608, 0.108006, 0.642779, 0.443178, -0.071138,
-     0.562291, 0.352523, 0.041583, 0.2369, -0.200972, 1.205765,
-     0.297345, -1.097527, 0.978924, -0.0154, 0.013739]
+W = [1.133846, -1.208608, 0.108006, 0.642779, 0.7, -0.071138,
+     0.45, 0.352523, 0.041583, 0.5, -0.4, 1.205765,
+     0.0, -1.097527, 0.978924, -0.0154, 0.013739]
 MU = [-1.460972, -0.855553, 0.179148, 0.015986, 0.408314, 0.41832,
       -3.113668, 2.459892, 3.572775, 11.931613, 0.580048, 4.681772,
       0.127312, 0.373333, 0.55233, 0.08206, 0.171536]
